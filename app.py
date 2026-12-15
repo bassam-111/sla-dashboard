@@ -71,19 +71,22 @@ def sla_calendar():
 def _evaluate_request(now):
     """Load + evaluate tickets for the current request.
 
-    Returns (all_evaluated, calendar, None) or (None, None, error message).
+    Returns (all_evaluated, calendar, None) or
+    (None, None, (error message, HTTP status)). Invalid ticket data is a
+    400; bad server configuration / a missing tickets file is a 503.
+    Error messages never include filesystem paths.
     """
     try:
         calendar = sla_calendar()
     except ValueError as exc:
-        return None, None, f"invalid SLA clock settings: {exc}"
+        return None, None, (f"invalid SLA clock settings: {exc}", 503)
     try:
         rows = demo_tickets(now) if _is_demo() else load_tickets(tickets_path())
         return [evaluate(row, now, calendar) for row in rows], calendar, None
     except FileNotFoundError:
-        return None, None, f"tickets file not found: {tickets_path()}"
+        return None, None, ("tickets file not found", 503)
     except ValueError as exc:
-        return None, None, str(exc)
+        return None, None, (str(exc), 400)
 
 
 @app.route("/")
@@ -91,7 +94,8 @@ def dashboard():
     now = datetime.now()
     evaluated, calendar, error = _evaluate_request(now)
     if error:
-        return render_template("error.html", error=error), 500
+        message, status = error
+        return render_template("error.html", error=message), status
 
     criteria = _criteria()
     tickets = sort_tickets(filter_tickets(evaluated, **criteria))
@@ -121,7 +125,8 @@ def api_tickets():
     now = datetime.now()
     evaluated, calendar, error = _evaluate_request(now)
     if error:
-        return jsonify({"error": error}), 500
+        message, status = error
+        return jsonify({"error": message}), status
     tickets = sort_tickets(filter_tickets(evaluated, **_criteria()))
     return jsonify({
         "as_of": now.strftime(TIMESTAMP_FORMAT),

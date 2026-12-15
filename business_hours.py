@@ -20,6 +20,8 @@ Times are naive local times, like the ticket timestamps.
 from datetime import date, datetime, time, timedelta
 
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+WEEKDAY_FULL = ("monday", "tuesday", "wednesday", "thursday", "friday",
+                "saturday", "sunday")
 
 
 class AlwaysOn:
@@ -191,11 +193,13 @@ def parse_holidays(value):
 
 
 def _weekday(name):
-    key = name.strip().lower()[:3]
-    if key not in WEEKDAYS:
-        raise ValueError(
-            f"invalid weekday {name.strip()!r} (use {', '.join(WEEKDAYS)})")
-    return WEEKDAYS.index(key)
+    key = name.strip().lower()
+    if key in WEEKDAYS:
+        return WEEKDAYS.index(key)
+    if key in WEEKDAY_FULL:
+        return WEEKDAY_FULL.index(key)
+    raise ValueError(
+        f"invalid weekday {name.strip()!r} (use {', '.join(WEEKDAYS)})")
 
 
 def _describe_workdays(workdays):

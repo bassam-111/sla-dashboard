@@ -237,11 +237,11 @@ def test_dashboard_shows_time_left(monkeypatch):
     assert 'class="overdue"' in content
 
 
-def test_dashboard_error_page_escapes_and_returns_500(write_csv, monkeypatch):
+def test_dashboard_error_page_escapes_and_returns_400(write_csv, monkeypatch):
     path = write_csv("<b>1</b>,A,P9,email,2026-10-26 09:00,,,open,X\n")
     monkeypatch.setenv("TICKETS_CSV", str(path))
     response = dashboard_app.app.test_client().get("/")
-    assert response.status_code == 500
+    assert response.status_code == 400
     body = response.get_data(as_text=True)
     assert "unknown priority" in body and "<b>1</b>" not in body
 
@@ -268,7 +268,7 @@ def test_api_tickets_filters_and_demo(monkeypatch):
 def test_api_error_is_json(write_csv, monkeypatch):
     monkeypatch.setenv("TICKETS_CSV", str(write_csv("", header="id\n")))
     response = dashboard_app.app.test_client().get("/api/tickets")
-    assert response.status_code == 500
+    assert response.status_code == 400
     assert "missing required column" in response.get_json()["error"]
 
 

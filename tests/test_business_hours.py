@@ -265,8 +265,8 @@ def test_dashboard_bad_env_is_clear_error(at_snapshot):
     at_snapshot.setenv("SLA_BUSINESS_HOURS", "whenever")
     client = dashboard_app.app.test_client()
     response = client.get("/")
-    assert response.status_code == 500
+    assert response.status_code == 503
     assert "invalid SLA clock settings" in response.get_data(as_text=True)
     api = client.get("/api/tickets")
-    assert api.status_code == 500
+    assert api.status_code == 503
     assert "invalid business hours" in api.get_json()["error"]

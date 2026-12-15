@@ -41,6 +41,18 @@ CSV_COLUMNS = (
 load = load_tickets
 
 
+def _csv_safe(value):
+    """Neutralise spreadsheet formula injection in CSV cells.
+
+    A cell starting with =, +, - or @ (after whitespace) can execute as a
+    formula when the export is opened in Excel/Sheets; prefix it with a
+    single quote so it stays inert text.
+    """
+    if isinstance(value, str) and value.lstrip(" \t\r\n")[:1] in ("=", "+", "-", "@"):
+        return "'" + value
+    return value
+
+
 def _parse_now(value):
     try:
         return datetime.strptime(value, TIMESTAMP_FORMAT)
@@ -155,7 +167,8 @@ def main(argv=None):
         writer = csv.DictWriter(sys.stdout, fieldnames=CSV_COLUMNS,
                                 extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
-        writer.writerows(tickets)
+        writer.writerows(
+            {k: _csv_safe(v) for k, v in t.items()} for t in tickets)
     else:
         print_table(tickets, summary, now, args.demo, calendar)
     return 0
