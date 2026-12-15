@@ -205,6 +205,21 @@ naming the ticket (for example `error: ticket 9: unknown priority 'P9'
 (expected one of P1, P2, P3, P4)`) and a non-zero exit code, instead of a
 traceback.
 
+## Tests
+
+96 tests pass (`pytest -q`), with ruff clean; GitHub Actions runs both on
+Python 3.10-3.13 for every push to `main` and every pull request.
+
+## Limitations
+
+- Local single-user tool: no authentication, database, or multi-tenancy;
+  ticket data lives in a CSV file you supply.
+- Timestamps are naive local times (`YYYY-MM-DD HH:MM`) with no timezone
+  handling, and overnight business-hours shifts are not supported.
+- SLA targets are fixed per priority in code, not configurable per client.
+- Sample tickets are fictional; the bundled `tickets.csv` is a fixed
+  October 2026 snapshot (use `--demo` for relative sample data).
+
 ## License
 
 MIT — see `LICENSE`.
